@@ -1,0 +1,6 @@
+emb_size: 40
+depth: 6
+num_heads: 10
+drop_p: 0.5
+forward_expansion: 4
+forward_drop_p: 0.5

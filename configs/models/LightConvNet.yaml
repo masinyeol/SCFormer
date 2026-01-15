@@ -1,0 +1,6 @@
+bands: 9
+embed_dim: 64
+win_len: 125
+heads: 8
+weight_softmax: true
+bias: false

@@ -1,0 +1,119 @@
+import torch
+import torch.nn as nn
+
+from .utils import Conv2dWithNorm, LinearWithNorm
+from ..tools.docs import fill_doc
+
+
+__all__ = ["EEGNet"]
+
+
+@fill_doc
+class EEGNet(nn.Module):
+    """EEGNet: A Compact Convolutional Neural Network for EEG-based
+    Brain-Computer Interfaces (EEGNet).
+
+    EEGNet [1]_ is a compact convolutional neural network for EEG-based BCIs.
+    EEGNet starts with a temporal convolution to learn frequency filters, then
+    uses a depthwise convolution, connected to each feature map individually,
+    to learn frequency-specific spatial filters. The separable convolution is a
+    combination of a depthwise convolution, which learns a temporal summary for
+    each feature map individually, followed by a pointwise convolution, which
+    learns how to optimally mix the feature maps together.
+
+    Parameters
+    ----------
+    %(nCh)s
+    %(nTime)s
+    %(nCls)s
+    F1 : int
+        Number of temporal filters.
+    C1 : int
+        Temporal convolution kernel size.
+    D : int
+        Depth of depthwise convolution.
+    F2 : int
+        Number of separable convolutions.
+    C2 : int
+        Separable convolution kernel size.
+    P1 : int
+        The first pooling kernel size.
+    P2 : int
+        The second pooling kernel size.
+    dropout : float
+        Dropout rate.
+
+    References
+    ----------
+    .. [1] V. J. Lawhern, A. J. Solon, N. R. Waytowich, S. M. Gordon,
+        C. P. Hung, and B. J. Lance, “EEGNet: a compact convolutional neural
+        network for EEG-based brain–computer interfaces,” J. Neural Eng.,
+        vol. 15, no. 5, p. 056013, Jul. 2018, doi: 10.1088/1741-2552/aace8c.
+    """
+
+    def __init__(
+        self, config
+    ) -> None:
+        super().__init__()
+        for key, value in config.items():
+            setattr(self, key, value) 
+        print(self.dropout)
+        self.filter = nn.Sequential(
+            nn.Conv2d(1, self.F1, (1, self.C1), padding=(0, self.C1 // 2), bias=False),
+            nn.BatchNorm2d(self.F1),
+        )
+
+        self.depthwise_conv = nn.Sequential(
+            Conv2dWithNorm(self.F1, self.D * self.F1, (self.nCh, 1), groups=self.F1, bias=False, max_norm=1),
+            nn.BatchNorm2d(self.D * self.F1),
+            nn.ELU(),
+            nn.AvgPool2d((1, self.P1)),
+            nn.Dropout(self.dropout),
+        )
+
+        self.separable_conv = nn.Sequential(
+            nn.Conv2d(
+                self.D * self.F1, self.D * self.F1, (1, self.C2), padding=(0, self.C2 // 2), groups=self.D * self.F1, bias=False
+            ),
+            nn.Conv2d(self.D * self.F1, self.F2, 1, bias=False),
+            nn.BatchNorm2d(self.F2),
+            nn.ELU(),
+            nn.AvgPool2d((1, self.P2)),
+            nn.Dropout(self.dropout),
+        )
+
+        self.flatten = nn.Flatten()
+        self.fc = nn.Sequential(
+            # Experimental results show that using linearwithnorm will lead to
+            # performance degradation.
+            # LinearWithNorm(self.get_size(nCh, nTime), nCls, bias=True, max_norm=0.25)
+            nn.Linear(self.get_size(self.nCh, self.nTime), self.nCls, bias=True),
+            nn.LogSoftmax(dim=1),
+        )
+
+    def get_size(self, nCh, nTime):
+        x = torch.randn(1, 1, self.nCh, self.nTime)
+        out = self.filter(x)
+        out = self.depthwise_conv(out)
+        out = self.separable_conv(out)
+        return self.flatten(out).size(1)
+
+    def forward(self, x):
+        """Forward pass function that processes the input EEG data and produces
+        the decoded results.
+
+        Parameters
+        ----------
+        x : Tensor
+            Input EEG data, shape `(batch_size, 1, nCh, nTime)`.
+
+        Returns
+        -------
+        cls_prob : Tensor
+            Predicted class probability, shape `(batch_size, nCls)`.
+        """
+        out = self.filter(x)
+        out = self.depthwise_conv(out)
+        out = self.separable_conv(out)
+        out = self.flatten(out)
+        return self.fc(out)

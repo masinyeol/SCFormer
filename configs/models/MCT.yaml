@@ -1,0 +1,37 @@
+# F: [9,9,9,9]
+# C1: [15,31,63,125]
+num_branches: 2
+base_F: 9
+max_C: 250
+C2: 15
+D: 2
+P1: 8
+P2: 7
+Pc: 0.3
+nhead: 9
+ff_ratio: 1
+Pt: 0.5
+layers: 4
+cond_dim: 16
+cond_dropout: 0.2
+ssl_weight: 0.4
+gat_head: 4
+tau: 0.1
+
+# F: 9
+# C: 63
+radix: 1
+P: 125
+dropout: 0.5
+encoder_choice: patchcnn
+
+emb_size: 40
+depth: 6
+eeg1_f1: 20
+eeg1_kernel_size: 64
+eeg1_D: 2
+eeg1_pooling_size1: 8
+eeg1_pooling_size2: 8
+eeg1_dropout_rate: 0.3
+eeg1_number_channel: 22
+flatten_eeg1: 600

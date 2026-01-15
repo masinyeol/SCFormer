@@ -1,0 +1,21 @@
+# F: [9,9,9,9]
+# C1: [15,31,63,125]
+num_branches: 4
+base_F: 9
+max_C: 250
+C2: 15
+D: 2
+P1: 8
+P2: 7
+Pc: 0.3
+nhead: 8
+ff_ratio: 1
+Pt: 0.5
+layers: 4
+cond_dim: 16
+cond_dropout: 0.2
+ssl_weight: 0.4
+gat_head: 4
+tau: 0.1
+
+mode: ada

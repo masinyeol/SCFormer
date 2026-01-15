@@ -1,0 +1,7 @@
+num_kernel: 64
+depth: 4
+heads: 16
+mlp_dim: 16
+dim_head: 16
+dropout: 0.
+temporal_kernel: 125

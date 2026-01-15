@@ -1,0 +1,11 @@
+d_model: 16
+patch_len_list: "2,4,8"
+dropout: 0.1
+augmentations: "flip,frequency,jitter,mask,channel,drop"
+output_attention: False
+single_channel: False
+e_layers: 2
+d_ff: 16
+n_heads: 8
+activation: gelu
+no_inter_attn: False

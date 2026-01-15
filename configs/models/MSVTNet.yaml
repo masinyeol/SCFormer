@@ -1,0 +1,12 @@
+F: [9, 9, 9, 9]
+C1: [15, 31, 63, 125]
+C2: 15
+D: 2
+P1: 8
+P2: 7
+Pc: 0.3
+nhead: 8
+ff_ratio: 1
+Pt: 0.5
+layers: 2
+b_preds: False
